@@ -1,6 +1,6 @@
 # SCAN-BKK-LMH
 
-หน้าประตูถาวรของ "เอกสารแสกนแหลมฉบัง" (HEUNG A LINE BKK)
+หน้าประตูถาวรของ "เอกสารสแกนแหลมฉบัง" (HEUNG A LINE BKK)
 
 ที่อยู่ถาวร: https://sa2530.github.io/SCAN-BKK-LMH/
 
