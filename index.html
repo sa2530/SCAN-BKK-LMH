@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>เอกสารแสกนแหลมฉบัง</title>
+<style>
+  :root { --brand:#0054A6; --deep:#0F2A8D; --soft:#EFF4F9; --amber:#C9A227; }
+  * { box-sizing: border-box; }
+  body { margin:0; min-height:100vh; display:grid; place-items:center; background:var(--soft); color:var(--deep);
+         font-family:"Noto Sans Thai","Segoe UI",Tahoma,sans-serif; }
+  .card { width:min(92vw,460px); background:#fff; border:2px solid var(--brand); border-radius:18px; padding:28px 24px; text-align:center; }
+  .line { letter-spacing:.3em; color:var(--amber); font-weight:700; font-size:13px; }
+  h1 { margin:.3em 0 .2em; font-size:1.6rem; }
+  p { margin:.5em 0; line-height:1.55; }
+  .muted { color:#4b5b78; font-size:.9rem; }
+  .spin { width:34px; height:34px; margin:16px auto 6px; border:4px solid var(--soft); border-top-color:var(--brand); border-radius:50%; animation:s 1s linear infinite; }
+  @keyframes s { to { transform:rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .spin { animation:none; border-top-color:var(--soft); border-style:dotted; } }
+  button { margin-top:10px; font:inherit; font-weight:600; color:#fff; background:var(--brand); border:0; border-radius:12px; padding:10px 18px; cursor:pointer; }
+  [hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<main class="card" role="status" aria-live="polite">
+  <div class="line">HEUNG A LINE (BKK)</div>
+  <h1>เอกสารแสกนแหลมฉบัง</h1>
+  <div id="wait">
+    <div class="spin" aria-hidden="true"></div>
+    <p id="msg">กำลังเปิดหน้าเอกสาร …</p>
+  </div>
+  <div id="down" hidden>
+    <p><b>ตอนนี้เปิดหน้าไม่ได้</b></p>
+    <p>เครื่องหลักอาจปิดอยู่หรือกำลังเริ่มทำงานใหม่ ระบบจะลองใหม่เองทุก 15 วินาที</p>
+    <button type="button" id="retry">ลองใหม่ตอนนี้</button>
+    <p class="muted" id="when"></p>
+  </div>
+</main>
+<script>
+(function () {
+  var timer = null;
+  var $ = function (id) { return document.getElementById(id); };
+  function show(down, info) { $('wait').hidden = down; $('down').hidden = !down; if (info !== undefined) $('when').textContent = info; }
+
+  // เช็กว่าเครื่องหลักตอบอยู่จริง (ถ้าอุโมงค์ดับ/เครื่องปิด จะไม่ตอบ) แล้วค่อยพาไปหน้าจริง
+  function alive(base) {
+    var c = new AbortController();
+    var t = setTimeout(function () { c.abort(); }, 7000);
+    return fetch(base + '/healthz', { signal: c.signal, cache: 'no-store' })
+      .then(function (r) { clearTimeout(t); return r.ok; })
+      .catch(function () { clearTimeout(t); return false; });
+  }
+
+  function go() {
+    clearTimeout(timer);
+    show(false);
+    fetch('current.json?t=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { return r.json(); })
+      .then(function (cur) {
+        if (!cur.url) throw new Error('empty');
+        var base = new URL(cur.url).origin;
+        return alive(base).then(function (ok) {
+          if (ok) { location.replace(cur.url); return; }
+          fail(cur.updated);
+        });
+      })
+      .catch(function () { fail(''); });
+  }
+
+  function fail(updated) {
+    var when = '';
+    if (updated) { try { when = 'ลิงก์ล่าสุดของเครื่องหลักอัปเดตเมื่อ ' + new Date(updated).toLocaleString('th-TH'); } catch (e) { when = ''; } }
+    show(true, when);
+    timer = setTimeout(go, 15000);
+  }
+
+  $('retry').addEventListener('click', go);
+  go();
+})();
+</script>
+</body>
+</html>
